@@ -1,0 +1,67 @@
+// Resolves every cell of a grid into a render instance: picks the winning highlight style, applies pulse,
+// focus fade and global visibility, and culls cells outside the camera view. The procedural shader then
+// draws all cells in a single draw call.
+
+#pragma kernel BuildInstances
+
+#include "GridCommon.hlsl"
+
+StructuredBuffer<float2> _CellCenters;
+StructuredBuffer<uint> _CellStates;
+StructuredBuffer<GridStyleGpu> _Styles;
+RWStructuredBuffer<GridInstance> _Instances;
+
+uint _CellCount;
+uint _StyleCount;
+float _GridTime;
+float _Visibility;
+float _CellRadius;
+float4 _CullRect;   // xy = min, zw = max, grid-local
+float4 _Focus;      // xy = focus point (grid-local), z = radius (0 = off), w = falloff
+
+[numthreads(64, 1, 1)]
+void BuildInstances(uint3 id : SV_DispatchThreadID)
+{
+    uint index = id.x;
+    if (index >= _CellCount)
+    {
+        return;
+    }
+
+    float2 center = _CellCenters[index];
+    uint state = _CellStates[index];
+
+    GridInstance instance;
+    instance.center = center;
+    instance.padding = 0;
+
+    bool culled = center.x + _CellRadius < _CullRect.x || center.x - _CellRadius > _CullRect.z ||
+                  center.y + _CellRadius < _CullRect.y || center.y - _CellRadius > _CullRect.w;
+
+    if (culled || (state & GRID_STATE_HIDDEN) != 0 || _Visibility <= 0)
+    {
+        instance.visible = 0;
+        instance.fill = 0;
+        instance.lineColor = 0;
+        _Instances[index] = instance;
+        return;
+    }
+
+    // Highest set layer bit wins; layer L uses style L + 1, style 0 is the base grid.
+    uint layers = state & GRID_STATE_LAYERS;
+    uint styleIndex = layers != 0 ? min(firstbithigh(layers) + 1, _StyleCount - 1) : 0;
+    GridStyleGpu style = _Styles[styleIndex];
+
+    float alpha = _Visibility * (1.0 - style.pulse.x * (0.5 + 0.5 * sin(_GridTime * style.pulse.y)));
+
+    if (style.pulse.z > 0.5 && _Focus.z > 0)
+    {
+        float distanceToFocus = distance(center, _Focus.xy);
+        alpha *= saturate(1.0 - (distanceToFocus - _Focus.z) / max(_Focus.w, 0.001));
+    }
+
+    instance.fill = float4(style.fill.rgb, style.fill.a * alpha);
+    instance.lineColor = float4(style.lineColor.rgb, style.lineColor.a * alpha);
+    instance.visible = (instance.fill.a > 0.001 || instance.lineColor.a > 0.001) ? 1 : 0;
+    _Instances[index] = instance;
+}

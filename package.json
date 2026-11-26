@@ -1,0 +1,24 @@
+{
+  "name": "com.wtfgames.hephaestus.grid",
+  "version": "1.0.0",
+  "displayName": "Hephaestus Grid",
+  "description": "Hephaestus Grid is a part of the Hephaestus framework: a shape-independent grid core with cell maps, pathfinding and a compute-shader renderer that draws the whole grid in one draw call.",
+  "license": "GPL-3.0-or-later",
+  "unity": "2022.3",
+  "keywords": [
+    "unity",
+    "framework",
+    "grid",
+    "pathfinding",
+    "compute"
+  ],
+  "author": {
+    "name": "WTFGames",
+    "email": "serhii.chechui@gmail.com",
+    "url": "https://github.com/serhii-chechui/HephaestusGrid"
+  },
+  "dependencies": {},
+  "publishConfig": {
+    "registry": "https://upm.wtfgames.com.ua/"
+  }
+}
