@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace WTFGames.Hephaestus.Grid
 {
@@ -19,6 +20,11 @@ namespace WTFGames.Hephaestus.Grid
             X = x;
             Y = y;
         }
+
+        public static GridCoord FromVector2Int(Vector2Int value) => new GridCoord(value.x, value.y);
+
+        /// <summary>The serializable form of the coordinate (Unity can't serialize readonly fields).</summary>
+        public Vector2Int ToVector2Int() => new Vector2Int(X, Y);
 
         public static GridCoord operator +(GridCoord a, GridCoord b) => new GridCoord(a.X + b.X, a.Y + b.Y);
 

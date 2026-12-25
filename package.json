@@ -1,6 +1,6 @@
 {
   "name": "com.wtfgames.hephaestus.grid",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Hephaestus Grid",
   "description": "Hephaestus Grid is a part of the Hephaestus framework: a shape-independent grid core with cell maps, pathfinding and a compute-shader renderer that draws the whole grid in one draw call.",
   "license": "MPL-2.0",
