@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "displayName": "Hephaestus Grid",
   "description": "Hephaestus Grid is a part of the Hephaestus framework: a shape-independent grid core with cell maps, pathfinding and a compute-shader renderer that draws the whole grid in one draw call.",
-  "license": "GPL-3.0-or-later",
+  "license": "MPL-2.0",
   "unity": "2022.3",
   "keywords": [
     "unity",
