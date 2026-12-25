@@ -36,7 +36,7 @@ Add the WTFGames registry and the package to `Packages/manifest.json`:
     }
   ],
   "dependencies": {
-    "com.wtfgames.hephaestus.grid": "1.0.0"
+    "com.wtfgames.hephaestus.grid": "1.1.0"
   }
 }
 ```
