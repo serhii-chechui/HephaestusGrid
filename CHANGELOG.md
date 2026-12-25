@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file in accordance with the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) guidelines.
 
+## [1.1.0] - 2026-11-26
+
+### feat
+- `GridCellData` asset with hand-authored blocked cells, applied by `GridSurface.CellData` to every map it builds; derive from it for game-specific cell markup.
+- `GridCoord.FromVector2Int` / `ToVector2Int` for serializing coordinates.
+- `GridSurface.TryGetWorldPosition` — the world position of a cell that belongs to the map.
+- Editor: `GridCellPainter` scene-view brush, `GridSceneViewUtility` cell picking and drawing, and `GridCellDataSceneOverlay`, which marks blocked cells red in the scene view only.
+
+### fix
+- `GridRenderer` no longer vanishes in edit mode after a rebuild (cell data edited, undo, script reload): it redraws from the editor update loop instead of waiting for the next scene change.
+
 ## [1.0.0] - 2026-11-26
 
 ### feat

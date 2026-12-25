@@ -72,6 +72,15 @@ map.SetBlocked(enemyCell, true);
 When a cell is in several highlight layers, the layer with the highest index wins. A `GridSurface` rebuilds its
 map when its settings change; listen to `GridSurface.Rebuilt` and recreate pathfinders that hold the old map.
 
+### Level data
+
+Walls, pits and props that never move are authored once per level in a `GridCellData` asset
+(*Create → Hephaestus → Grid → Grid Cell Data*) assigned to `GridSurface.CellData`: every map the surface builds gets
+those cells blocked, and editing the asset rebuilds the map. In the editor, blocked cells are marked red in the scene
+view only (`GridCellDataSceneOverlay`). Derive from `GridCellData` to keep game-specific markup (exits, spawn cells) in
+the same asset; build a painting tool on `GridCellPainter` and `GridSceneViewUtility`, and draw your markup from
+`GridCellDataSceneOverlay.DrawingSurface`.
+
 ## Implementing a grid kind
 
 Implement `IGridLayout` (corners must form a convex polygon in a consistent winding order) and derive from
