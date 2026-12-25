@@ -239,10 +239,16 @@ namespace WTFGames.Hephaestus.Grid
 
             SetVisible(visibleOnEnable, true);
             _surfaceVersion = -1;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.update += OnEditorUpdate;
+#endif
         }
 
         private void OnDisable()
         {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.update -= OnEditorUpdate;
+#endif
             ReleaseAll();
         }
 
@@ -263,6 +269,31 @@ namespace WTFGames.Hephaestus.Grid
         }
 
         private void LateUpdate()
+        {
+            Render();
+        }
+
+#if UNITY_EDITOR
+        // In edit mode LateUpdate runs only when the scene changes. A rebuild caused by anything else (cell data
+        // edited, undo, script reload) would leave the grid without a mesh until then, so redraw from here.
+        private void OnEditorUpdate()
+        {
+            if (Application.isPlaying || this == null || !isActiveAndEnabled || !NeedsEditorRedraw())
+            {
+                return;
+            }
+
+            Render();
+            UnityEditor.SceneView.RepaintAll();
+        }
+
+        private bool NeedsEditorRedraw() =>
+            surface != null && _visibility > 0f && !_warnedUnsupported &&
+            (_map == null || _surfaceVersion != surface.Version || _meshRenderer == null || _statesDirty ||
+             !Mathf.Approximately(_appliedLineWidth, ActiveStyle.lineWidth));
+#endif
+
+        private void Render()
         {
             if (!EnsureMap() || !EnsureGpuResources())
             {
